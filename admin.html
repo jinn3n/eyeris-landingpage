@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EYERIS Admin - Registrants</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 30px;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .btn-danger {
+      background: #f56565;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #e53e3e;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: #f7fafc;
+      padding: 20px;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #718096;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead {
+      background: #f7fafc;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    th {
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      color: #2d3748;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #4a5568;
+    }
+
+    tr:hover {
+      background: #f7fafc;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status.registered {
+      background: #c6f6d5;
+      color: #22543d;
+    }
+
+    .message {
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .message.success {
+      background: #c6f6d5;
+      color: #22543d;
+      border-left: 4px solid #48bb78;
+      display: block;
+    }
+
+    .message.error {
+      background: #fed7d7;
+      color: #742a2a;
+      border-left: 4px solid #f56565;
+      display: block;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #718096;
+    }
+
+    .spinner {
+      border: 3px solid #f0f0f0;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px;
+      color: #718096;
+    }
+
+    .search-box {
+      padding: 10px 15px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: 14px;
+      width: 250px;
+    }
+
+    .search-box:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>EYERIS Admin Dashboard</h1>
+    <p class="subtitle">View and manage early access registrations</p>
+
+    <div id="message" class="message"></div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Registrations</div>
+        <div class="stat-value" id="totalCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Last Updated</div>
+        <div class="stat-value" id="lastUpdated" style="font-size: 14px; margin-top: 5px;">—</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-primary" onclick="loadRegistrants()">🔄 Refresh</button>
+      <button class="btn-primary" onclick="downloadCSV()">📥 Download CSV</button>
+      <button class="btn-secondary" onclick="exportJSON()">📋 Export JSON</button>
+      <input type="text" class="search-box" id="searchBox" placeholder="Search by name or email...">
+      <button class="btn-danger" onclick="clearAllData()" style="margin-left: auto;">🗑️ Clear All</button>
+    </div>
+
+    <div id="content">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Loading registrations...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_SECRET = prompt('Enter admin secret:');
+    let allRegistrants = [];
+
+    // Load registrants on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadRegistrants();
+
+      // Search functionality
+      document.getElementById('searchBox').addEventListener('input', (e) => {
+        filterRegistrants(e.target.value);
+      });
+    });
+
+    async function loadRegistrants() {
+      if (!ADMIN_SECRET) {
+        showMessage('Admin secret required', 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch('/admin/registrants.csv', {
+          headers: { 'X-Admin-Secret': ADMIN_SECRET }
+        });
+
+        if (!response.ok) {
+          throw new Error('Unauthorized or server error');
+        }
+
+        const csv = await response.text();
+        allRegistrants = parseCSV(csv);
+
+        // Also try to load JSON for more reliable data
+        const jsonResponse = await fetch('/admin/registrants', {
+          headers: { 'X-Admin-Secret': ADMIN_SECRET }
+        });
+
+        if (jsonResponse.ok) {
+          const data = await jsonResponse.json();
+          allRegistrants = data.registrants || allRegistrants;
+        }
+
+        renderTable(allRegistrants);
+        updateStats();
+        showMessage(`Loaded ${allRegistrants.length} registrations`, 'success');
+      } catch (err) {
+        showMessage('Failed to load registrations: ' + err.message, 'error');
+        document.getElementById('content').innerHTML = '<div class="empty">Failed to load data. Check your admin secret.</div>';
+      }
+    }
+
+    function parseCSV(csv) {
+      const lines = csv.trim().split('\n');
+      const registrants = [];
+
+      // Skip header row
+      for (let i = 1; i < lines.length; i++) {
+        const line = lines[i];
+        if (!line) continue;
+
+        // Simple CSV parsing (handles quoted fields)
+        const matches = line.match(/"([^"]*)"/g) || line.split(',');
+        const fields = matches.map(f => f.replace(/"/g, ''));
+
+        if (fields.length >= 2) {
+          registrants.push({
+            firstname: fields[0],
+            email: fields[1],
+            screentime: fields[2] || 'not specified',
+            registeredAt: fields[3] || 'unknown'
+          });
+        }
+      }
+      return registrants;
+    }
+
+    function renderTable(registrants) {
+      if (registrants.length === 0) {
+        document.getElementById('content').innerHTML = '<div class="empty">No registrations yet</div>';
+        return;
+      }
+
+      let html = `
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Screen Time</th>
+                <th>Registered</th>
+                <th style="width: 60px;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      registrants.forEach(reg => {
+        const date = new Date(reg.registeredAt).toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        html += `
+          <tr>
+            <td><strong>${escapeHtml(reg.firstname)}</strong></td>
+            <td>${escapeHtml(reg.email)}</td>
+            <td>${escapeHtml(reg.screentime)}</td>
+            <td><small>${date}</small></td>
+            <td><span class="status registered">✓ Registered</span></td>
+          </tr>
+        `;
+      });
+
+      html += `
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      document.getElementById('content').innerHTML = html;
+    }
+
+    function filterRegistrants(query) {
+      const filtered = allRegistrants.filter(reg =>
+        reg.firstname.toLowerCase().includes(query.toLowerCase()) ||
+        reg.email.toLowerCase().includes(query.toLowerCase())
+      );
+      renderTable(filtered);
+    }
+
+    function updateStats() {
+      document.getElementById('totalCount').textContent = allRegistrants.length;
+
+      if (allRegistrants.length > 0) {
+        const latest = allRegistrants[allRegistrants.length - 1];
+        const date = new Date(latest.registeredAt);
+        document.getElementById('lastUpdated').textContent = date.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+    }
+
+    async function downloadCSV() {
+      if (!ADMIN_SECRET) {
+        showMessage('Admin secret required', 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch('/admin/registrants.csv', {
+          headers: { 'X-Admin-Secret': ADMIN_SECRET }
+        });
+
+        const csv = await response.text();
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `registrants-${new Date().toISOString().split('T')[0]}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+
+        showMessage('CSV downloaded successfully', 'success');
+      } catch (err) {
+        showMessage('Failed to download CSV', 'error');
+      }
+    }
+
+    function exportJSON() {
+      const json = JSON.stringify(allRegistrants, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `registrants-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      showMessage('JSON exported successfully', 'success');
+    }
+
+    function clearAllData() {
+      if (!confirm('⚠️ This will clear ALL registrations. Are you sure?')) {
+        return;
+      }
+      if (!confirm('This cannot be undone. Click OK to confirm.')) {
+        return;
+      }
+
+      showMessage('Clear function not yet implemented. Please manually delete registrants.csv', 'error');
+    }
+
+    function showMessage(text, type) {
+      const msg = document.getElementById('message');
+      msg.textContent = text;
+      msg.className = 'message ' + type;
+
+      setTimeout(() => {
+        msg.className = 'message';
+      }, 5000);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
